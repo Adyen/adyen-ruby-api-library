@@ -38,7 +38,7 @@ jobs:
 
       - name: Build gem (dry-run)
         if: ${{ inputs['dry-run'] }}
-        run: gem build adyen-ruby-api-library.gemspec --output pkg/adyen-ruby-api-library.gem
+        run: gem build adyen-ruby-api-library.gemspec
 
       # Exports a short-lived RUBYGEMS_API_KEY that the publish action below reads.
       - name: Configure RubyGems Trusted Publishing
