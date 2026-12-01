@@ -1,18 +1,55 @@
 name: Publish Gem
 
 on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Dry-run without publishing'
+        type: boolean
+        default: false
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Set up Ruby (dry-run)
+        if: ${{ inputs['dry-run'] }}
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Run tests (dry-run)
+        if: ${{ inputs['dry-run'] }}
+        run: bundle exec rspec
+
+      - name: Build gem (dry-run)
+        if: ${{ inputs['dry-run'] }}
+        run: gem build adyen-ruby-api-library.gemspec --output pkg/adyen-ruby-api-library.gem
+
+      # Exports a short-lived RUBYGEMS_API_KEY that the publish action below reads.
+      - name: Configure RubyGems Trusted Publishing
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+
       - name: Release Gem on RubyGems
-        if: contains(github.ref, 'refs/tags/v')
+        if: ${{ !inputs['dry-run'] && contains(github.ref, 'refs/tags/v') }}
         uses: cadwallion/publish-rubygems-action@94a6f4cd5350581749c569b5001eecc864e3ad0b # v1.1.0
         env:
           GITHUB_TOKEN: ${{secrets.TOKEN_RUBYGEMS_RELEASES_WITH_EXPIRATION}}
-          RUBYGEMS_API_KEY: ${{secrets.RUBYGEMS_API_KEY}}
+
+      - name: Dry run (skip publishing)
+        if: ${{ inputs['dry-run'] }}
+        run: echo "Dry run completed. Tests, gem build, and RubyGems OIDC authentication succeeded. No gem was published." >> "$GITHUB_STEP_SUMMARY"
