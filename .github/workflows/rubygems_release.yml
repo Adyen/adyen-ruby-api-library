@@ -6,7 +6,7 @@ on:
       dry-run:
         description: 'Dry-run without publishing'
         type: boolean
-        default: false
+        default: true
   release:
     types: [published]
 
