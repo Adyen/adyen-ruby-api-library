@@ -579,6 +579,24 @@ RSpec.describe Adyen do
     end
   end
 
+  it 'preserves HTTP 503 on ServerError for unavailable payments' do
+    client = create_client(:api_key)
+    url = client.service_url('Checkout', 'payments', client.checkout.version)
+    response_body = { status: 503, errorCode: '703', message: 'Required resource temporarily unavailable' }.to_json
+    stub_request(:post, url).to_return(status: 503, body: response_body)
+
+    expect { client.checkout.payments_api.payments({}) }
+      .to raise_error(Adyen::ServerError) do |error|
+        expect(error.code).to eq(503)
+        expect(error.msg).to eq('Required resource temporarily unavailable ErrorCode: 703')
+        expect(error.response).to eq(response_body)
+      end
+  end
+
+  it 'defaults ServerError to 500 when constructed without a status' do
+    expect(Adyen::ServerError.new('Unexpected error', nil, nil).code).to eq(500)
+  end
+
   it 'raises ServerError on 500 response and checks content' do
     client = Adyen::Client.new(api_key: 'api_key', env: :test)
     mock_faraday_connection = double(Faraday::Connection)

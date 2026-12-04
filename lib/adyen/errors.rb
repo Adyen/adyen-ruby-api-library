@@ -94,8 +94,8 @@ module Adyen
   end
 
   class ServerError < AdyenError
-    def initialize(msg, request, response)
-      super(request, response, msg, 500)
+    def initialize(msg, request, response, code = 500)
+      super(request, response, msg, code)
     end
   end
 
