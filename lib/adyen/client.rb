@@ -215,7 +215,7 @@ module Adyen
           raise Adyen::APIError.new(full_message, request_data, response.body, response.status)
         when 500..599
           full_message = build_error_message(response.body, 'Internal server error')
-          raise Adyen::ServerError.new(full_message, request_data, response.body)
+          raise Adyen::ServerError.new(full_message, request_data, response.body, response.status)
       end
 
       # delete has no response.body (unless it throws an error)
