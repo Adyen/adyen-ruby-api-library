@@ -579,6 +579,26 @@ RSpec.describe Adyen do
     end
   end
 
+  describe 'other client errors' do
+    let(:client) { create_client(:api_key) }
+    let(:request_body) { { amount: { value: 100, currency: 'EUR' }, reference: 'test' } }
+
+    [405, 409, 410].each do |status|
+      it "raises APIError for an unmapped #{status} response" do
+        url = client.service_url('Checkout', 'payments', client.checkout.version)
+        response_body = { status: status, errorCode: '000', message: 'Request failed' }.to_json
+        stub_request(:post, url).to_return(status: status, body: response_body)
+
+        expect { client.checkout.payments_api.payments(request_body) }
+          .to raise_error(Adyen::APIError) do |error|
+            expect(error.code).to eq(status)
+            expect(error.msg).to eq('Request failed ErrorCode: 000')
+            expect(error.response).to eq(response_body)
+          end
+      end
+    end
+  end
+
   it 'raises ServerError on 500 response and checks content' do
     client = Adyen::Client.new(api_key: 'api_key', env: :test)
     mock_faraday_connection = double(Faraday::Connection)
