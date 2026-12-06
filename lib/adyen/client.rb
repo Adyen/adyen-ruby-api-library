@@ -213,6 +213,9 @@ module Adyen
         when 429
           full_message = build_error_message(response.body, 'Too many requests')
           raise Adyen::APIError.new(full_message, request_data, response.body, response.status)
+        when 400..499
+          full_message = build_error_message(response.body, 'Client error')
+          raise Adyen::APIError.new(full_message, request_data, response.body, response.status)
         when 500..599
           full_message = build_error_message(response.body, 'Internal server error')
           raise Adyen::ServerError.new(full_message, request_data, response.body)
