@@ -1,0 +1,8 @@
+{
+  "service": "softposconfiguration",
+  "project": "ruby",
+  "generatedAt": "2026-12-18T14:48:30Z",
+  "openapiCommitSha": "08f2ebeb2ef2f459c7c2e1a5a6d61d8f11cb16ec",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "c39815c8f28be379f0c907f6e2e4121a53d599ae"
+}
