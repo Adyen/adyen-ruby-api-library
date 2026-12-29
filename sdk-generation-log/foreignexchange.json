@@ -1,0 +1,8 @@
+{
+  "service": "foreignexchange",
+  "project": "ruby",
+  "generatedAt": "2026-12-29T09:30:40Z",
+  "openapiCommitSha": "7a5920feaf20fb8a6771689df526a4a610b24979",
+  "automationCommitSha": "fc786dd67f32c2fda04b97ab5f9cbfc154deb135",
+  "libraryCommitSha": "c39815c8f28be379f0c907f6e2e4121a53d599ae"
+}
